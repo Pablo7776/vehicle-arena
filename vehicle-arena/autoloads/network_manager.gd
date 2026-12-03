@@ -38,6 +38,7 @@ var soy_host := false
 var _arena: Node = null
 var _partida_en_curso := false
 var _jugadores_creados: Array[Node] = []
+var _modo_prueba := false   # true durante una partida de prueba (botón Test, sin red)
 
 
 func _ready() -> void:
@@ -75,10 +76,26 @@ func probar_offline() -> void:
 	partida_iniciada.emit()
 	if _arena != null:
 		return
+	_modo_prueba = true
 	_crear_arena()
 	var jugador: Node3D = ESCENA_JUGADOR.instantiate()
 	jugador.transform = _transform_de_spawn(0)
 	get_tree().current_scene.add_child(jugador)
+	_jugadores_creados.append(jugador)
+
+
+# En la partida de prueba no hay sala: "Volver" te lleva al menú principal.
+func _terminar_prueba() -> void:
+	_modo_prueba = false
+	if _arena:
+		_arena.queue_free()
+		_arena = null
+	for jugador in _jugadores_creados:
+		if is_instance_valid(jugador):
+			jugador.queue_free()
+	_jugadores_creados.clear()
+	saliste_de_sala.emit()          # el menú principal se vuelve a mostrar
+	Anuncios.al_volver_a_sala()     # cuenta como partida terminada (sirve para probar anuncios)
 
 
 # ---- Lo que llama la sala de espera -----------------------------------------
@@ -149,6 +166,9 @@ func empezar_partida() -> void:
 ## SOLO el host, cuando terminó la partida. Vuelven todos a la sala de espera
 ## para jugar otra ronda con la misma gente.
 func volver_a_sala() -> void:
+	if _modo_prueba:
+		_terminar_prueba()
+		return
 	if not GDSync.is_host() or not _partida_en_curso:
 		return
 	GDSync.lobby_open()   # entre rondas puede entrar gente nueva

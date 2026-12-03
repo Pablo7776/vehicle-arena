@@ -98,6 +98,9 @@ func _build() -> void:
 	# Botones principales GDSync
 	_test_button = _add_button(col, "Test", _on_test)
 	_test_button.visible = OS.is_debug_build()   # "Test" solo en el editor, no en la build final
+	# Para probar los anuncios sin jugar partidas (también solo en versiones de prueba)
+	var boton_anuncio := _add_button(col, "Probar anuncio", func(): Anuncios.mostrar_ahora())
+	boton_anuncio.visible = OS.is_debug_build()
 
 	# Fila: [ nombre de la sala ][ Crear Sala ]
 	var fila_sala := HBoxContainer.new()

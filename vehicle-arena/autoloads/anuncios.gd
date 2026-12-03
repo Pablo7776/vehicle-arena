@@ -54,6 +54,18 @@ func al_volver_a_sala() -> void:
 	_intersticial.show()
 
 
+## Para probar: muestra el intersticial ya mismo, sin esperar partidas.
+## (Lo usa el botón "Probar anuncio" del menú, que solo existe en versiones de prueba.)
+func mostrar_ahora() -> void:
+	if not _activo:
+		print("Anuncios: solo funcionan en Android o en el editor")
+		return
+	if _intersticial == null:
+		print("Anuncios: todavía no hay un anuncio cargado (esperá unos segundos)")
+		return
+	_intersticial.show()
+
+
 func _cargar_intersticial() -> void:
 	if _intersticial != null:
 		_intersticial.destroy()   # liberar el anterior antes de pedir otro
