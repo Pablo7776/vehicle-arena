@@ -256,6 +256,8 @@ func _volver_a_sala() -> void:
 	_estado("Volviste a la sala")
 	entraste_a_sala.emit()
 	sala_actualizada.emit()
+	# Entre partidas, a veces, un anuncio (ver anuncios.gd)
+	Anuncios.al_volver_a_sala()
 
 
 func _crear_jugador(client_id: int, indice_spawn: int) -> void:
