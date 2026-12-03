@@ -12,4 +12,5 @@ panel_corner_radius = 3
 panel_padding = 8
 menu_max_width = 240
 game_title = "Arena"
+bg_color = Color(0.03, 0.04, 0.06, 0.35)
 metadata/_custom_type_script = "uid://ca5xkoaeirno6"

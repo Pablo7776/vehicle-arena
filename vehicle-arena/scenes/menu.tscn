@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://c4s7rghnfw4lm" path="res://addons/settings_menus/ui/main_menu_ui.gd" id="1_mhnvy"]
 [ext_resource type="Resource" uid="uid://cqhflpcw8o5h3" path="res://resources/menu_inicio.tres" id="3_tema"]
 [ext_resource type="PackedScene" uid="uid://d1ul50kvw4uva" path="res://scenes/sala_espera/sala_espera.tscn" id="2_vjb58"]
+[ext_resource type="PackedScene" path="res://scenes/menu_fondo/fondo_menu.tscn" id="4_fondo"]
 
 [node name="Menu" type="Control" unique_id=1310546058]
 layout_mode = 3
@@ -12,6 +13,8 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
+
+[node name="FondoMenu" parent="." instance=ExtResource("4_fondo")]
 
 [node name="UILayer" type="CanvasLayer" parent="." unique_id=41624633]
 
