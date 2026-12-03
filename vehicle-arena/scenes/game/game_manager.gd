@@ -58,6 +58,7 @@ func _ready() -> void:
 	boton_volver.pressed.connect(NetworkManager.volver_a_sala)
 	# Si el host se va en la pantalla final, el nuevo host pasa a tener el botón
 	GDSync.host_changed.connect(func(_es_host, _nuevo_host): _actualizar_boton_volver())
+	Analytics.partida_empezada()   # cada jugador suma "partida jugada" en Talo
 
 	# El jabalí está en la misma partida (main.tscn). died solo se emite en el host.
 	_jabali = get_tree().get_first_node_in_group("jabali")
@@ -127,6 +128,14 @@ func _mostrar_resultado(data = null) -> void:
 	_actualizar_boton_volver()
 
 	partida_terminada.emit(cazador)
+
+	# Analytics (cada jugador manda lo suyo a Talo)
+	var resultado := "escapo"
+	if cazador == GDSync.get_client_id():
+		resultado = "cazaste"
+	elif cazador != NADIE:
+		resultado = "cazo_otro"
+	Analytics.partida_terminada(resultado, DURACION - _tiempo_restante)
 
 
 func _actualizar_boton_volver() -> void:
