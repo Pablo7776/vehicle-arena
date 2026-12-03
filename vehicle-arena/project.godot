@@ -25,6 +25,8 @@ ConsolaPantalla="*uid://cwyba4narqovp"
 GDSync="*uid://cgo4kiocg4a4a"
 NetworkManager="*uid://p8ju4wuts377"
 Settings="*uid://br3e768wqf8sw"
+Talo="*uid://bpmdn8oc34pg7"
+Analytics="*uid://4riimvx7j68m"
 
 [display]
 
@@ -37,7 +39,7 @@ window/stretch/aspect="expand"
 
 [editor_plugins]
 
-enabled=PackedStringArray("res://addons/GD-Sync/plugin.cfg", "res://addons/settings_menus/plugin.cfg")
+enabled=PackedStringArray("res://addons/GD-Sync/plugin.cfg", "res://addons/settings_menus/plugin.cfg", "res://addons/talo/plugin.cfg")
 
 [file_customization]
 

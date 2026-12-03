@@ -4,3 +4,6 @@
 
 # GD-Sync API keys. Never commit these.
 addons/GD-Sync/keys.cfg
+
+# Clave de Talo
+**/addons/talo/settings.cfg
