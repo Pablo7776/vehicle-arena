@@ -24,6 +24,9 @@ const STAT_CAZADOS := "game_won"     # "jabali capturado"
 const STAT_PERDIDAS := "game_lost"   # "juegos perdidos"
 
 var _listo := false   # true cuando Talo ya sabe quién es este jugador
+# Lo que se pidió mandar ANTES de que Talo identificara al jugador (por ejemplo,
+# si empezás una partida enseguida de abrir el juego). Se manda apenas esté listo.
+var _pendientes: Array[Callable] = []
 
 
 func _ready() -> void:
@@ -32,12 +35,16 @@ func _ready() -> void:
 	await Talo.players.identify("anonymous", _id_del_dispositivo())
 	_listo = true
 	evento("game_opened", {"plataforma": OS.get_name()})
+	for pendiente in _pendientes:
+		pendiente.call()
+	_pendientes.clear()
 
 
 ## Manda un evento a Talo. `datos` son detalles opcionales (todo como texto).
 func evento(nombre: String, datos: Dictionary = {}) -> void:
 	if not _listo:
-		return   # todavía no se identificó (o no hay internet): lo salteamos
+		_pendientes.append(evento.bind(nombre, datos))   # se manda cuando esté listo
+		return
 	# Talo pide un diccionario tipado: claves y valores de texto
 	var props: Dictionary[String, String] = {}
 	for clave in datos:
@@ -67,6 +74,7 @@ func partida_terminada(resultado: String, duracion: float) -> void:
 # Suma 1 a una estadística de Talo
 func _sumar_stat(nombre: String) -> void:
 	if not _listo:
+		_pendientes.append(_sumar_stat.bind(nombre))   # se manda cuando esté listo
 		return
 	Talo.stats.track(nombre)
 
