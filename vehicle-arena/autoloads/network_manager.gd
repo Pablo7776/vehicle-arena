@@ -40,8 +40,18 @@ var _partida_en_curso := false
 var _jugadores_creados: Array[Node] = []
 var _modo_prueba := false   # true durante una partida de prueba (botón Test, sin red)
 
+## Archivo en el celular donde se guarda el nombre del jugador (queda entre sesiones)
+const ARCHIVO_PERFIL := "user://perfil.cfg"
+## Tu nombre guardado ("" = todavía no elegiste uno: el menú te lo pide)
+var nombre_jugador := ""
+
 
 func _ready() -> void:
+	_cargar_nombre()
+	# Primera vez que se abre el juego: pedir el nombre (pantalla encima del menú)
+	if nombre_jugador.is_empty():
+		get_tree().root.add_child.call_deferred(
+				preload("res://scenes/pedir_nombre/pedir_nombre.tscn").instantiate())
 	# Diferido para que GDSync (otro autoload) ya esté listo cuando nos conectamos
 	_conectar_senales.call_deferred()
 
@@ -120,9 +130,26 @@ func cambiar_nombre(nombre: String) -> void:
 	nombre = nombre.strip_edges()
 	if nombre.is_empty():
 		return
+	guardar_nombre(nombre)   # queda guardado en el celular para la próxima vez
 	# Se guarda como dato del jugador y les llega a todos (señal player_data_changed),
 	# igual que el dato "IsReady" de la clase 9.
-	GDSync.player_set_username(nombre)
+	if GDSync.is_active():
+		GDSync.player_set_username(nombre)
+
+
+## Guarda tu nombre en el celular (user://perfil.cfg). Lo usa también la
+## pantalla que te pide el nombre la primera vez que abrís el juego.
+func guardar_nombre(nombre: String) -> void:
+	nombre_jugador = nombre.strip_edges()
+	var perfil := ConfigFile.new()
+	perfil.set_value("jugador", "nombre", nombre_jugador)
+	perfil.save(ARCHIVO_PERFIL)
+
+
+func _cargar_nombre() -> void:
+	var perfil := ConfigFile.new()
+	if perfil.load(ARCHIVO_PERFIL) == OK:
+		nombre_jugador = str(perfil.get_value("jugador", "nombre", "")).strip_edges()
 
 
 ## Marca o desmarca "Listo". Es un dato del jugador: les llega a todos solo
@@ -199,6 +226,9 @@ func _iniciar(nombre: String, como_host: bool) -> void:
 
 func _al_conectar() -> void:
 	_estado("CONECTADO. Sala: " + nombre_sala)
+	# Tu nombre guardado: los demás lo ven apenas entrás a la sala
+	if not nombre_jugador.is_empty():
+		GDSync.player_set_username(nombre_jugador)
 	if soy_host:
 		GDSync.lobby_create(nombre_sala, "", true, MAX_JUGADORES)
 	else:
