@@ -27,6 +27,7 @@ NetworkManager="*uid://p8ju4wuts377"
 Settings="*uid://br3e768wqf8sw"
 Talo="*uid://bpmdn8oc34pg7"
 Analytics="*uid://4riimvx7j68m"
+Anuncios="*uid://sqsr2e7bah57"
 
 [display]
 
@@ -39,7 +40,7 @@ window/stretch/aspect="expand"
 
 [editor_plugins]
 
-enabled=PackedStringArray("res://addons/GD-Sync/plugin.cfg", "res://addons/settings_menus/plugin.cfg", "res://addons/talo/plugin.cfg")
+enabled=PackedStringArray("res://addons/GD-Sync/plugin.cfg", "res://addons/admob/plugin.cfg", "res://addons/settings_menus/plugin.cfg", "res://addons/talo/plugin.cfg")
 
 [file_customization]
 
