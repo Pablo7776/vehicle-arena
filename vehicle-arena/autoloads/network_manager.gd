@@ -50,6 +50,9 @@ var nombre_jugador := ""
 func _ready() -> void:
 	_cargar_nombre()
 	partida_iniciada.connect(_mostrar_pantalla_carga)
+	# Teclado del celular: ver _al_agregar_nodo (abajo de todo)
+	if OS.has_feature("mobile"):
+		get_tree().node_added.connect(_al_agregar_nodo)
 	# Primera vez que se abre el juego: pedir el nombre (pantalla encima del menú)
 	if nombre_jugador.is_empty():
 		get_tree().root.add_child.call_deferred(
@@ -459,3 +462,27 @@ func _fallo(texto: String) -> void:
 func _estado(texto: String) -> void:
 	print(texto)
 	estado_cambiado.emit(texto)
+
+
+# ---- Teclado del celular ---------------------------------------------------------
+
+# En Android, si cerrás el teclado (con "atrás" o la flechita del teclado), el campo
+# de texto sigue "editando" para Godot, y al tocarlo de nuevo no lo vuelve a abrir.
+# Acá, a cada campo de texto (LineEdit) que aparece en el juego le agregamos:
+# al soltar el dedo sobre él, se reinicia la edición, y eso vuelve a abrir el teclado.
+# Sirve para todos: tu nombre, nombre de la sala, cambiar nombre en la sala de espera.
+func _al_agregar_nodo(nodo: Node) -> void:
+	if nodo is LineEdit:
+		nodo.gui_input.connect(_al_tocar_campo.bind(nodo))
+
+
+func _al_tocar_campo(event: InputEvent, campo: LineEdit) -> void:
+	var boton := event as InputEventMouseButton   # el toque llega como clic
+	if boton == null or boton.pressed or boton.button_index != MOUSE_BUTTON_LEFT:
+		return
+	if not campo.editable:
+		return
+	if not campo.has_focus():
+		campo.grab_focus()
+	campo.unedit()   # si quedó "editando" con el teclado cerrado...
+	campo.edit()     # ...esto lo vuelve a abrir
