@@ -8,6 +8,7 @@ extends Node
 ##   NetworkManager.empezar_partida()      (solo el host, con todos listos)
 ##   NetworkManager.volver_a_sala()        (solo el host, al terminar la partida)
 ##   NetworkManager.salir_de_sala()
+##   NetworkManager.abandonar_partida()    (botón "Salir" del menú dentro de la partida)
 ##   NetworkManager.probar_offline()
 ## y escuchan estas señales para actualizar la pantalla
 ## (como los eventos de LobbyConnection en la clase 9):
@@ -223,6 +224,39 @@ func volver_a_sala() -> void:
 	_volver_a_sala()                           # yo
 
 
+## true durante una partida de Práctica (sin red)
+func en_practica() -> bool:
+	return _modo_prueba
+
+
+## Botón "Salir" del menú dentro de la partida (scenes/menu_partida):
+##   - Práctica: vuelve al menú principal.
+##   - Host: termina la partida y vuelven todos a la sala (igual que al terminar).
+##   - Invitado: borra la partida en su celular y sale de la sala. A los demás les
+##     llega "client_left" y su kart desaparece; la partida sigue sin él.
+func abandonar_partida() -> void:
+	var modo := "practica" if _modo_prueba else ("host" if GDSync.is_host() else "invitado")
+	var datos: Dictionary[String, String] = {"modo": modo}
+	Analytics.evento("partida_abandonada", datos)
+	if _modo_prueba:
+		_terminar_prueba()
+		return
+	if not _partida_en_curso:
+		return
+	if GDSync.is_host():
+		volver_a_sala()
+		return
+	_partida_en_curso = false
+	if _arena:
+		_arena.queue_free()
+		_arena = null
+	for jugador in _jugadores_creados:
+		if is_instance_valid(jugador):
+			jugador.queue_free()
+	_jugadores_creados.clear()
+	salir_de_sala()
+
+
 func salir_de_sala() -> void:
 	GDSync.lobby_leave()
 	_estado("Saliste de la sala")
@@ -398,6 +432,9 @@ func _puntos_de_spawn() -> Array[Marker3D]:
 func _crear_arena() -> void:
 	_arena = ESCENA_ARENA.instantiate()
 	get_tree().current_scene.add_child(_arena)
+	# Botón de menú (engranaje) arriba a la derecha. Es hijo de la arena:
+	# cuando se borra la arena, se borra con ella.
+	_arena.add_child(preload("res://scenes/menu_partida/menu_partida.gd").new())
 
 
 # ---- Errores y mensajes --------------------------------------------------------
