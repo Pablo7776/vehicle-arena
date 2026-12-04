@@ -20,6 +20,8 @@ const CLAVE_FPS := "debug.fps_visible"
 const CLAVE_CONSOLA := "debug.consola_visible"
 
 const TEMA: MenuTheme = preload("res://resources/menu_inicio.tres")
+## Para usar el mismo verde y estilo de botón que la partida
+const JUEGO := preload("res://scenes/game/game_manager.gd")
 
 ## Tamaño del botón del engranaje (en píxeles de la pantalla base de 576 x 324)
 const TAMANO_BOTON := 30.0
@@ -128,12 +130,13 @@ func _crear_boton_menu() -> void:
 	_boton_menu.offset_right = -MARGEN
 	_boton_menu.offset_top = MARGEN
 	_boton_menu.offset_bottom = MARGEN + TAMANO_BOTON
-	TEMA.apply_to_button(_boton_menu)
+	# Verde neón, igual que "Volver a la sala" y los carteles de la partida
+	JUEGO.estilo_boton_verde(_boton_menu)
 	_boton_menu.pressed.connect(_abrir)
 	add_child(_boton_menu)
 
 	var dibujo := _Engranaje.new()
-	dibujo.color = TEMA.accent
+	dibujo.color = JUEGO.VERDE_NEON
 	dibujo.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	dibujo.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_boton_menu.add_child(dibujo)

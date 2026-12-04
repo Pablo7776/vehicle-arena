@@ -51,9 +51,11 @@ func _ready() -> void:
 	GDSync.expose_func(_mostrar_resultado, ENUMS.EXPOSE_PERMISSION.HOST)   # solo el host anuncia el resultado
 	if label_resultado:
 		label_resultado.hide()
+		estilo_texto_verde(label_resultado, TAMANO_RESULTADO)   # igual que "¡Cazá al jabalí!"
 	_crear_barra_tiempo()
 	if boton_volver == null:
 		boton_volver = _crear_boton_volver()
+	estilo_boton_verde(boton_volver)
 	boton_volver.hide()
 	boton_volver.pressed.connect(NetworkManager.volver_a_sala)
 	# Si el host se va en la pantalla final, el nuevo host pasa a tener el botón
@@ -168,6 +170,46 @@ func _mostrar_tiempo() -> void:
 ## Segundos que se ve el cartel "¡Cazá al jabalí!" al arrancar
 const DURACION_OBJETIVO := 3.0
 const VERDE_NEON := Color(0.4, 1.0, 0.27)
+## Tamaño de letra del cartel del principio y del resultado final
+const TAMANO_OBJETIVO := 26
+const TAMANO_RESULTADO := 32
+
+
+## Letra verde neón con contorno oscuro (el cartel del principio y el resultado).
+static func estilo_texto_verde(etiqueta: Label, tamano: int) -> void:
+	etiqueta.add_theme_font_size_override("font_size", tamano)
+	etiqueta.add_theme_color_override("font_color", VERDE_NEON)
+	etiqueta.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.8))
+	etiqueta.add_theme_constant_override("outline_size", 4)
+
+
+## Botón verde neón: fondo oscuro transparente, contorno y letra verdes.
+## Lo usan "Volver a la sala" y el engranaje del menú (menu_partida.gd).
+static func estilo_boton_verde(boton: Button, tamano_letra := 14) -> void:
+	var normal := StyleBoxFlat.new()
+	normal.bg_color = Color(0.03, 0.08, 0.03, 0.6)
+	normal.border_color = Color(VERDE_NEON, 0.6)
+	normal.set_border_width_all(1)
+	normal.set_corner_radius_all(3)
+	normal.set_content_margin_all(8)
+	var encima := normal.duplicate() as StyleBoxFlat
+	encima.bg_color = Color(0.06, 0.2, 0.05, 0.75)
+	encima.border_color = VERDE_NEON
+	var apretado := normal.duplicate() as StyleBoxFlat
+	apretado.bg_color = Color(0.02, 0.05, 0.02, 0.85)
+	apretado.border_color = VERDE_NEON
+	var apagado := normal.duplicate() as StyleBoxFlat
+	apagado.border_color = Color(VERDE_NEON, 0.25)
+	boton.add_theme_stylebox_override("normal", normal)
+	boton.add_theme_stylebox_override("hover", encima)
+	boton.add_theme_stylebox_override("pressed", apretado)
+	boton.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+	boton.add_theme_stylebox_override("disabled", apagado)
+	boton.add_theme_font_size_override("font_size", tamano_letra)
+	boton.add_theme_color_override("font_color", VERDE_NEON)
+	boton.add_theme_color_override("font_hover_color", Color(0.75, 1.0, 0.65))
+	boton.add_theme_color_override("font_pressed_color", VERDE_NEON)
+	boton.add_theme_color_override("font_disabled_color", Color(VERDE_NEON, 0.45))
 
 
 # Apenas termina la pantalla de carga, un cartel en el centro explica el objetivo
@@ -184,8 +226,7 @@ func _mostrar_objetivo() -> void:
 
 	var titulo := Label.new()
 	titulo.text = "¡Cazá al jabalí!"
-	titulo.add_theme_font_size_override("font_size", 26)
-	titulo.add_theme_color_override("font_color", VERDE_NEON)
+	estilo_texto_verde(titulo, TAMANO_OBJETIVO)
 	cartel.add_child(titulo)
 
 	var detalle := Label.new()
@@ -241,7 +282,6 @@ func _crear_franja(ancho: float, color: Color) -> ColorRect:
 func _crear_boton_volver() -> Button:
 	var boton := Button.new()
 	boton.name = "BotonVolver"
-	boton.add_theme_font_size_override("font_size", 22)
 	boton.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
 	boton.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	boton.grow_vertical = Control.GROW_DIRECTION_BEGIN
