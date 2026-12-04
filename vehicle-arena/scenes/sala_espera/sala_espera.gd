@@ -32,6 +32,43 @@ func _ready() -> void:
 	boton_empezar.pressed.connect(NetworkManager.empezar_partida)
 	boton_salir.pressed.connect(NetworkManager.salir_de_sala)
 	_agregar_ayuda()
+	_aplicar_estilo()
+
+
+# ---- Estilo: el mismo verde neón que el menú principal (resources/menu_inicio.tres) ----
+
+const TEMA: MenuTheme = preload("res://resources/menu_inicio.tres")
+
+
+# Botones, campo de texto y lista con contorno verde y fondo oscuro transparente.
+# Los tamaños de letra se dejan como están en la escena.
+func _aplicar_estilo() -> void:
+	titulo.add_theme_color_override("font_color", TEMA.accent)
+	for nodo in find_children("*", "Button", true, false):
+		var boton := nodo as Button
+		if boton.get_parent() is ItemList:
+			continue
+		boton.add_theme_stylebox_override("normal", TEMA.button_normal_stylebox())
+		boton.add_theme_stylebox_override("hover", TEMA.button_hover_stylebox())
+		boton.add_theme_stylebox_override("pressed", TEMA.button_pressed_stylebox())
+		boton.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+		var apagado := TEMA.button_normal_stylebox()
+		apagado.border_color = Color(TEMA.accent, 0.2)
+		boton.add_theme_stylebox_override("disabled", apagado)
+		boton.add_theme_color_override("font_color", TEMA.text)
+		boton.add_theme_color_override("font_hover_color", TEMA.accent_hover)
+		boton.add_theme_color_override("font_pressed_color", TEMA.accent)
+		boton.add_theme_color_override("font_disabled_color", Color(TEMA.text_dim, 0.6))
+
+	nombre_input.add_theme_stylebox_override("normal", TEMA.button_normal_stylebox())
+	nombre_input.add_theme_stylebox_override("focus", TEMA.button_hover_stylebox())
+	nombre_input.add_theme_color_override("font_color", TEMA.text)
+	nombre_input.add_theme_color_override("caret_color", TEMA.accent)
+	nombre_input.add_theme_color_override("selection_color", Color(TEMA.accent, 0.35))
+
+	lista.add_theme_stylebox_override("panel", TEMA.panel_stylebox())
+	lista.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+	lista.add_theme_color_override("font_color", TEMA.text)
 
 
 # Botón "Cómo se juega" (arriba de Salir) que muestra el cartel de controles

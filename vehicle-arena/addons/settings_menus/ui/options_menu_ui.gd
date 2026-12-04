@@ -82,6 +82,61 @@ func _build() -> void:
 	_tabs.add_child(_build_audio_tab())
 	_tabs.add_child(_build_otros_tab())
 	_frame_checkboxes(_tabs)
+	_estilo_arena()
+
+
+# Pestañas y deslizadores con los colores del tema (en Arena, verde neón),
+# en vez del gris por defecto de Godot.
+func _estilo_arena() -> void:
+	var pestana := StyleBoxFlat.new()
+	pestana.bg_color = theme_data.button_bg
+	pestana.set_content_margin_all(6)
+	pestana.content_margin_left = 12
+	pestana.content_margin_right = 12
+	var elegida := pestana.duplicate() as StyleBoxFlat
+	elegida.bg_color = theme_data.button_bg_hover
+	elegida.border_color = theme_data.accent
+	elegida.border_width_top = 2
+	var panel := StyleBoxFlat.new()
+	panel.bg_color = theme_data.panel_bg
+	panel.border_color = Color(theme_data.accent, 0.45)
+	panel.set_border_width_all(1)
+	panel.set_content_margin_all(8)
+	_tabs.add_theme_stylebox_override("tab_unselected", pestana)
+	_tabs.add_theme_stylebox_override("tab_hovered", pestana)
+	_tabs.add_theme_stylebox_override("tab_selected", elegida)
+	_tabs.add_theme_stylebox_override("panel", panel)
+	_tabs.add_theme_color_override("font_selected_color", theme_data.accent)
+	_tabs.add_theme_color_override("font_unselected_color", theme_data.text_dim)
+	_tabs.add_theme_color_override("font_hovered_color", theme_data.accent_hover)
+
+	var riel := StyleBoxFlat.new()
+	riel.bg_color = theme_data.slider_track
+	riel.set_corner_radius_all(3)
+	riel.content_margin_top = 3
+	riel.content_margin_bottom = 3
+	var lleno := riel.duplicate() as StyleBoxFlat
+	lleno.bg_color = theme_data.slider_fill
+	var perilla := _circulo(14, theme_data.accent)
+	for nodo in _tabs.find_children("*", "HSlider", true, false):
+		var deslizador := nodo as HSlider
+		deslizador.add_theme_stylebox_override("slider", riel)
+		deslizador.add_theme_stylebox_override("grabber_area", lleno)
+		deslizador.add_theme_stylebox_override("grabber_area_highlight", lleno)
+		deslizador.add_theme_icon_override("grabber", perilla)
+		deslizador.add_theme_icon_override("grabber_highlight", perilla)
+
+
+# Un círculo lleno de color (la perilla de los deslizadores)
+func _circulo(tamano: int, color: Color) -> ImageTexture:
+	var imagen := Image.create(tamano, tamano, false, Image.FORMAT_RGBA8)
+	var centro := Vector2(tamano, tamano) / 2.0
+	for x in tamano:
+		for y in tamano:
+			var d := Vector2(x + 0.5, y + 0.5).distance_to(centro)
+			var alfa := clampf(tamano / 2.0 - d, 0.0, 1.0)   # borde suave
+			imagen.set_pixel(x, y, Color(color, alfa))
+	return ImageTexture.create_from_image(imagen)
 
 
 # ---- tab: otros (Arena) ---------------------------------------------------
@@ -131,7 +186,7 @@ func _build_audio_tab() -> Control:
 	# Only the buses this project actually has. Showing a Dialogue slider in a
 	# game with no Dialogue bus is a control that does nothing, which is worse
 	# than not offering it.
-	for pair in [["Dialogue", "dialogue"], ["UI", "ui"], ["Ambience", "ambience"]]:
+	for pair in [["Diálogos", "dialogue"], ["Interfaz", "ui"], ["Ambiente", "ambience"]]:
 		if SETTINGS_MANAGER.bus_exists(pair[1]):
 			_add_slider_row(tab, pair[0], "audio.%s" % pair[1], 0.0, 1.0, 0.01)
 	return tab
