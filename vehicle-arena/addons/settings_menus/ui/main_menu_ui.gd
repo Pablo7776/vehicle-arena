@@ -20,6 +20,15 @@ var _first_button: Button
 var _btn_join: Button
 var _focus_return: Control
 
+# Nombres de los modos de juego (cambialos acá si querés otros)
+const TEXTO_SOLO := "Práctica"
+const TEXTO_GRUPO := "Cacería en grupo"
+
+# Dos "pantallas" dentro del mismo panel: la principal y la de cazar en grupo
+var _pantalla_principal: VBoxContainer
+var _pantalla_grupo: VBoxContainer
+var _btn_solo: Button
+
 func _ready() -> void:
 	if theme_data == null:
 		theme_data = MenuTheme.new()
@@ -39,8 +48,11 @@ func _notification(what: int) -> void:
 		focus_default()
 
 func focus_default() -> void:
-	if _first_button != null:
-		call_deferred("_grab_if_shown", _first_button)
+	var foco: Control = _btn_solo
+	if _pantalla_grupo != null and _pantalla_grupo.visible:
+		foco = _first_button
+	if foco != null:
+		call_deferred("_grab_if_shown", foco)
 
 func _grab_if_shown(c: Control) -> void:
 	if is_instance_valid(c) and c.is_visible_in_tree():
@@ -95,17 +107,24 @@ func _build() -> void:
 
 	col.add_child(_spacer(4))
 	
-	# Botones principales GDSync
-	_test_button = _add_button(col, "Test", _on_test)
-	_test_button.visible = OS.is_debug_build()   # "Test" solo en el editor, no en la build final
-	# Para probar los anuncios sin jugar partidas (también solo en versiones de prueba)
-	var boton_anuncio := _add_button(col, "Probar anuncio", func(): Anuncios.mostrar_ahora())
-	boton_anuncio.visible = OS.is_debug_build()
+	# --- Pantalla principal: [Cazar solo] [Cazar en grupo] [Salir] ---
+	_pantalla_principal = VBoxContainer.new()
+	_pantalla_principal.add_theme_constant_override("separation", 5)
+	col.add_child(_pantalla_principal)
+	_btn_solo = _add_button(_pantalla_principal, TEXTO_SOLO, _on_test)   # vos solo contra el jabalí
+	_test_button = _btn_solo
+	_add_button(_pantalla_principal, TEXTO_GRUPO, _mostrar_grupo)
+
+	# --- Pantalla "Cazar en grupo": [sala][Crear] [Unirse] [Volver] ---
+	_pantalla_grupo = VBoxContainer.new()
+	_pantalla_grupo.add_theme_constant_override("separation", 5)
+	_pantalla_grupo.visible = false
+	col.add_child(_pantalla_grupo)
 
 	# Fila: [ nombre de la sala ][ Crear Sala ]
 	var fila_sala := HBoxContainer.new()
 	fila_sala.add_theme_constant_override("separation", 5)
-	col.add_child(fila_sala)
+	_pantalla_grupo.add_child(fila_sala)
 	_sala_input = LineEdit.new()
 	_sala_input.placeholder_text = "Nombre de la sala"
 	_sala_input.alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -121,14 +140,15 @@ func _build() -> void:
 	fila_sala.add_child(_sala_input)
 	_first_button = _add_button(fila_sala, "Crear Sala", _on_host)
 
-	_btn_join = _add_button(col, "Unirse a Partida", _on_join)
-	
+	_btn_join = _add_button(_pantalla_grupo, "Unirse a Partida", _on_join)
+	_add_button(_pantalla_grupo, "Volver", _mostrar_principal)
+
 	if show_options:
-		_add_button(col, "Opciones", _open_options)
+		_add_button(_pantalla_principal, "Opciones", _open_options)
 	if show_credits:
-		_add_button(col, "Créditos", _open_credits)
+		_add_button(_pantalla_principal, "Créditos", _open_credits)
 	if show_quit:
-		_add_button(col, "Salir", _on_quit)
+		_add_button(_pantalla_principal, "Salir", _on_quit)
 
 	col.add_child(_spacer(4))
 	
@@ -230,6 +250,18 @@ func _bloquear_menu(bloqueado: bool) -> void:
 func _on_test() -> void:
 	NetworkManager.probar_offline()
 
+
+func _mostrar_grupo() -> void:
+	_pantalla_principal.visible = false
+	_pantalla_grupo.visible = true
+	focus_default()
+
+
+func _mostrar_principal() -> void:
+	_pantalla_grupo.visible = false
+	_pantalla_principal.visible = true
+	focus_default()
+
 func _on_host() -> void:
 	_bloquear_menu(true)
 	NetworkManager.crear_sala(_sala_input.text)
@@ -241,6 +273,7 @@ func _on_join() -> void:
 func _al_volver_al_menu() -> void:
 	show()
 	_bloquear_menu(false)
+	_mostrar_principal()
 
 func _actualizar_log(texto: String) -> void:
 	if _status_label:

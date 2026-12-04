@@ -32,7 +32,9 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _build() -> void:
 	var dim := ColorRect.new()
-	dim.color = theme_data.bg_color
+	# Casi opaco: el fondo del menú principal es transparente (se ve la arena)
+	# y acá las opciones tienen que leerse bien
+	dim.color = Color(theme_data.bg_color, 0.92)
 	dim.anchor_right = 1
 	dim.anchor_bottom = 1
 	add_child(dim)
@@ -40,10 +42,11 @@ func _build() -> void:
 	var margin := MarginContainer.new()
 	margin.anchor_right = 1
 	margin.anchor_bottom = 1
-	margin.add_theme_constant_override("margin_left", 64)
-	margin.add_theme_constant_override("margin_right", 64)
-	margin.add_theme_constant_override("margin_top", 32)
-	margin.add_theme_constant_override("margin_bottom", 32)
+	# Márgenes chicos: en "Arena" la pantalla es de 576x324 (celular apaisado)
+	margin.add_theme_constant_override("margin_left", 24)
+	margin.add_theme_constant_override("margin_right", 24)
+	margin.add_theme_constant_override("margin_top", 16)
+	margin.add_theme_constant_override("margin_bottom", 16)
 	add_child(margin)
 
 	var col := VBoxContainer.new()
@@ -53,18 +56,18 @@ func _build() -> void:
 	var header := HBoxContainer.new()
 	col.add_child(header)
 	var title := Label.new()
-	title.text = "Options"
+	title.text = "Opciones"
 	title.add_theme_font_size_override("font_size", theme_data.heading_font_size)
 	title.add_theme_color_override("font_color", theme_data.text)
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	header.add_child(title)
 	var reset_btn := Button.new()
-	reset_btn.text = "Reset to Defaults"
+	reset_btn.text = "Restablecer"
 	reset_btn.pressed.connect(_reset_all)
 	theme_data.apply_to_button(reset_btn)
 	header.add_child(reset_btn)
 	_back_btn = Button.new()
-	_back_btn.text = "Back"
+	_back_btn.text = "Volver"
 	_back_btn.pressed.connect(_close)
 	theme_data.apply_to_button(_back_btn)
 	header.add_child(_back_btn)
@@ -73,15 +76,10 @@ func _build() -> void:
 	_tabs.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	col.add_child(_tabs)
 
+	_tabs.add_theme_font_size_override("font_size", theme_data.heading_font_size)
+	# En "Arena" (juego para Android) solo dejamos el sonido: las pestañas de
+	# pantalla (ventana, resolución) y de teclas no tienen sentido en el celular.
 	_tabs.add_child(_build_audio_tab())
-	_tabs.add_child(_build_display_tab())
-	# Only when something is listening. A Graphics tab whose dropdowns move
-	# nothing is worse than no tab at all.
-	var settings_for_tabs := _settings()
-	if settings_for_tabs != null and settings_for_tabs.quality_provider() != null:
-		_tabs.add_child(_build_graphics_tab())
-	_tabs.add_child(_build_controls_tab())
-	_tabs.add_child(_build_a11y_tab())
 	_frame_checkboxes(_tabs)
 
 
@@ -89,16 +87,16 @@ func _build() -> void:
 
 func _build_audio_tab() -> Control:
 	var tab := VBoxContainer.new()
-	tab.name = "Audio"
+	tab.name = "Sonido"
 	tab.add_theme_constant_override("separation", 10)
 	_add_padding(tab)
-	_add_slider_row(tab, "Master", "audio.master", 0.0, 1.0, 0.01)
-	_add_slider_row(tab, "Music", "audio.music", 0.0, 1.0, 0.01)
-	_add_slider_row(tab, "SFX", "audio.sfx", 0.0, 1.0, 0.01)
+	_add_slider_row(tab, "General", "audio.master", 0.0, 1.0, 0.01)
+	_add_slider_row(tab, "Música", "audio.music", 0.0, 1.0, 0.01)
+	_add_slider_row(tab, "Efectos", "audio.sfx", 0.0, 1.0, 0.01)
 	# Only the buses this project actually has. Showing a Dialogue slider in a
 	# game with no Dialogue bus is a control that does nothing, which is worse
 	# than not offering it.
-	for pair in [["Dialogue", "dialogue"], ["UI", "ui"], ["Ambience", "ambience"]]:
+	for pair in [["Diálogos", "dialogue"], ["Interfaz", "ui"], ["Ambiente", "ambience"]]:
 		if SETTINGS_MANAGER.bus_exists(pair[1]):
 			_add_slider_row(tab, pair[0], "audio.%s" % pair[1], 0.0, 1.0, 0.01)
 	return tab

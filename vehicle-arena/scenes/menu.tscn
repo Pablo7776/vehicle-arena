@@ -27,7 +27,7 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_mhnvy")
 theme_data = ExtResource("3_tema")
-show_options = false
+show_options = true
 show_credits = false
 
 [node name="SalaEspera" parent="." unique_id=1203494127 instance=ExtResource("2_vjb58")]
