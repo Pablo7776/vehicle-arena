@@ -46,9 +46,10 @@ func _draw() -> void:
 	draw_dashed_line(Vector2(w / 2, h * 0.30), Vector2(w / 2, h * 0.94), TENUE, 1.0, 6.0)
 
 	# --- Arriba: título y "inclinalo para girar" ---
-	_texto("CÓMO SE JUEGA", Vector2(w / 2, h * 0.09), 18, TEXTO)
-	_celular_inclinado(Vector2(w / 2 - 70, h * 0.20), h * 0.07)
-	_texto("Inclinalo para girar", Vector2(w / 2 + 25, h * 0.215), 12, VERDE)
+	_texto("CÓMO SE JUEGA", Vector2(w / 2, h * 0.07), 18, TEXTO)
+	_texto("Seguí el rastro y cazá al jabalí antes de que se acabe el tiempo", Vector2(w / 2, h * 0.14), 11, VERDE)
+	_celular_inclinado(Vector2(w / 2 - 70, h * 0.235), h * 0.065)
+	_texto("Inclinalo para girar", Vector2(w / 2 + 25, h * 0.245), 12, TEXTO)
 
 	# --- Mitad izquierda: manejar ---
 	var xi := w * 0.25

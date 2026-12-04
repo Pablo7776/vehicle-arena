@@ -59,6 +59,7 @@ func _ready() -> void:
 	# Si el host se va en la pantalla final, el nuevo host pasa a tener el botón
 	GDSync.host_changed.connect(func(_es_host, _nuevo_host): _actualizar_boton_volver())
 	Analytics.partida_empezada()   # cada jugador suma "partida jugada" en Talo
+	_mostrar_objetivo()
 
 	# El jabalí está en la misma partida (main.tscn). died solo se emite en el host.
 	_jabali = get_tree().get_first_node_in_group("jabali")
@@ -160,6 +161,56 @@ func _mostrar_tiempo() -> void:
 		_barra_tiempo.color = c
 	else:
 		_barra_tiempo.color = color_barra_tiempo
+
+
+# ---- Cartel del objetivo ---------------------------------------------------------
+
+## Segundos que se ve el cartel "¡Cazá al jabalí!" al arrancar
+const DURACION_OBJETIVO := 3.0
+const VERDE_NEON := Color(0.4, 1.0, 0.27)
+
+
+# Apenas termina la pantalla de carga, un cartel en el centro explica el objetivo
+# y se desvanece solo. No tapa los toques (mouse_filter IGNORE).
+func _mostrar_objetivo() -> void:
+	var cartel := VBoxContainer.new()
+	cartel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	cartel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	cartel.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	cartel.grow_vertical = Control.GROW_DIRECTION_BOTH
+	cartel.offset_top -= 40   # un poco arriba del centro, para no tapar el kart
+	cartel.offset_bottom -= 40
+	cartel.modulate.a = 0.0
+
+	var titulo := Label.new()
+	titulo.text = "¡Cazá al jabalí!"
+	titulo.add_theme_font_size_override("font_size", 26)
+	titulo.add_theme_color_override("font_color", VERDE_NEON)
+	cartel.add_child(titulo)
+
+	var detalle := Label.new()
+	detalle.text = "Seguí su rastro verde antes de que se acabe el tiempo"
+	if not NetworkManager.en_practica():
+		detalle.text += "\nEl primero que lo caza, gana"
+	detalle.add_theme_font_size_override("font_size", 12)
+	cartel.add_child(detalle)
+
+	for etiqueta: Label in [titulo, detalle]:
+		etiqueta.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		etiqueta.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		etiqueta.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.8))
+		etiqueta.add_theme_constant_override("outline_size", 4)
+
+	var padre: Node = label_resultado.get_parent() if label_resultado else self
+	padre.add_child.call_deferred(cartel)
+
+	# Aparece cuando se va la pantalla de carga (que muestra los controles)
+	var aparicion := create_tween()
+	aparicion.tween_interval(NetworkManager.DURACION_CARGA)
+	aparicion.tween_property(cartel, "modulate:a", 1.0, 0.3)
+	aparicion.tween_interval(DURACION_OBJETIVO)
+	aparicion.tween_property(cartel, "modulate:a", 0.0, 0.6)
+	aparicion.tween_callback(cartel.queue_free)
 
 
 # Riel tenue (el largo total) + la barra que se achica encima, arriba al centro
