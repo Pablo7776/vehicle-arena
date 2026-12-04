@@ -14,20 +14,61 @@ extends Area3D
 ## - Limitación: un jugador que se una a mitad de partida no sabe si el ítem
 ##   está oculto ni dónde está. Hoy no pasa, porque la sala se cierra al empezar.
 
-@export var cantidad_balas: int = 15
+@export var cantidad_balas: int = 40
 @export var tiempo_reaparicion: float = 5.0
 @export var puntos_spawn: Array[Marker3D]   # arrastrá los Marker3D desde el Inspector
 
 @onready var colision = $CollisionShape3D
-@onready var modelo = $"../Sketchfab_Scene/Sketchfab_model/root/GLTF_SceneRootNode/Body_0"
+## La esfera azul brillante (se ve como una bala grande). Flota y late suavemente.
+@onready var modelo: MeshInstance3D = $"../Esfera"
 @onready var raiz: Node3D = get_parent()   # lo que se mueve (debe agrupar el área y el modelo)
 
 var _activo := true   # = "yaRecolectado" al revés: true mientras se puede agarrar
 var _indice_actual := -1
 
+## Cuánto sube y baja la esfera (en unidades de la escena del ítem) y qué tan rápido
+@export var altura_flotar := 0.03
+@export var velocidad_flotar := 2.0
+var _altura_base := 0.0
+var _escala_base := Vector3.ONE
+
+## Luz azul que ilumina el piso alrededor de la esfera
+@export var color_luz := Color(0.15, 0.35, 1.0)
+@export var energia_luz := 3.0
+@export var alcance_luz := 8.0   # en metros del mundo
+var _luz: OmniLight3D
+
 
 func _ready() -> void:
 	GDSync.expose_func(_recoger_remoto, ENUMS.EXPOSE_PERMISSION.HOST)   # solo el host decide quién lo agarró
+	_altura_base = modelo.position.y
+	_escala_base = modelo.scale
+	_crear_luz()
+
+
+# La luz va "suelta" (top_level): así la escala grande del ítem en la arena no le
+# cambia el alcance. La movemos nosotros para que siga a la esfera.
+func _crear_luz() -> void:
+	_luz = OmniLight3D.new()
+	_luz.top_level = true
+	_luz.light_color = color_luz
+	_luz.light_energy = energia_luz
+	_luz.omni_range = alcance_luz
+	_luz.shadow_enabled = false   # sin sombras: barato para el celular
+	modelo.add_child(_luz)
+	_luz.global_position = modelo.global_position
+
+
+# Solo visual (cada celular lo anima por su cuenta, no hace falta sincronizarlo):
+# la esfera flota arriba y abajo y "late" un poquito, para que llame la atención.
+func _process(_delta: float) -> void:
+	if not modelo.visible:
+		return
+	var t := Time.get_ticks_msec() / 1000.0 * velocidad_flotar
+	modelo.position.y = _altura_base + sin(t) * altura_flotar
+	modelo.scale = _escala_base * (1.0 + 0.08 * sin(t * 2.0))
+	_luz.global_position = modelo.global_position
+	_luz.light_energy = energia_luz * (1.0 + 0.25 * sin(t * 2.0))   # late con la esfera
 
 
 func _on_body_entered(body: Node3D) -> void:
