@@ -111,6 +111,13 @@ func _build() -> void:
 	_sala_input.alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_sala_input.size_flags_horizontal = Control.SIZE_EXPAND_FILL   # ocupa el espacio que deja el botón
 	_sala_input.add_theme_font_size_override("font_size", theme_data.button_font_size)
+	# Mismo estilo que los botones (contorno neón, sin el azul por defecto de Godot)
+	_sala_input.add_theme_stylebox_override("normal", theme_data.button_normal_stylebox())
+	_sala_input.add_theme_stylebox_override("focus", theme_data.button_hover_stylebox())
+	_sala_input.add_theme_color_override("font_color", theme_data.text)
+	_sala_input.add_theme_color_override("font_placeholder_color", theme_data.text_dim)
+	_sala_input.add_theme_color_override("caret_color", theme_data.accent)
+	_sala_input.add_theme_color_override("selection_color", Color(theme_data.accent, 0.35))
 	fila_sala.add_child(_sala_input)
 	_first_button = _add_button(fila_sala, "Crear Sala", _on_host)
 

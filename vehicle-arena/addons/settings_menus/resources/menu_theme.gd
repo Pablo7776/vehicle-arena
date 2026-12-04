@@ -52,6 +52,9 @@ func panel_stylebox() -> StyleBoxFlat:
 func button_normal_stylebox() -> StyleBoxFlat:
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = button_bg
+	# Contorno tenue del color de acento (en "Arena": el neón de las balas)
+	sb.border_color = Color(accent, 0.45)
+	sb.set_border_width_all(1)
 	sb.set_corner_radius_all(panel_corner_radius - 2)
 	sb.set_content_margin_all(8)
 	return sb
