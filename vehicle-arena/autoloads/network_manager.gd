@@ -48,6 +48,7 @@ var nombre_jugador := ""
 
 func _ready() -> void:
 	_cargar_nombre()
+	partida_iniciada.connect(_mostrar_pantalla_carga)
 	# Primera vez que se abre el juego: pedir el nombre (pantalla encima del menú)
 	if nombre_jugador.is_empty():
 		get_tree().root.add_child.call_deferred(
@@ -144,6 +145,25 @@ func guardar_nombre(nombre: String) -> void:
 	var perfil := ConfigFile.new()
 	perfil.set_value("jugador", "nombre", nombre_jugador)
 	perfil.save(ARCHIVO_PERFIL)
+
+
+## Segundos que se ve la pantalla de carga (con los controles) al empezar la partida
+const DURACION_CARGA := 2.5
+
+
+# Pantalla de carga al empezar la partida: muestra los controles como recordatorio
+# y tapa el tirón de los primeros segundos (carga de la arena y de los shaders).
+# Dura lo mismo para todos, así nadie queda en desventaja.
+func _mostrar_pantalla_carga() -> void:
+	var capa := CanvasLayer.new()
+	capa.layer = 30   # encima del HUD
+	var ayuda: Control = preload("res://scenes/ayuda/ayuda_controles.tscn").instantiate()
+	capa.add_child(ayuda)
+	get_tree().root.add_child(capa)
+	await get_tree().create_timer(DURACION_CARGA).timeout
+	var desvanecer := ayuda.create_tween()
+	desvanecer.tween_property(ayuda, "modulate:a", 0.0, 0.4)
+	desvanecer.tween_callback(capa.queue_free)
 
 
 func _cargar_nombre() -> void:

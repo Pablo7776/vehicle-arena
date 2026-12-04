@@ -31,6 +31,21 @@ func _ready() -> void:
 	boton_listo.pressed.connect(_alternar_listo)
 	boton_empezar.pressed.connect(NetworkManager.empezar_partida)
 	boton_salir.pressed.connect(NetworkManager.salir_de_sala)
+	_agregar_ayuda()
+
+
+# Botón "Cómo se juega" (arriba de Salir) que muestra el cartel de controles
+func _agregar_ayuda() -> void:
+	var ayuda: Control = preload("res://scenes/ayuda/ayuda_controles.tscn").instantiate()
+	ayuda.se_cierra_al_tocar = true
+	ayuda.hide()
+	add_child(ayuda)   # último hijo: se dibuja encima de toda la sala
+
+	var boton := Button.new()
+	boton.text = "Cómo se juega"
+	boton.pressed.connect(ayuda.show)
+	boton_salir.add_sibling(boton)
+	boton_salir.get_parent().move_child(boton, boton_salir.get_index())   # justo antes de Salir
 
 
 func _al_entrar() -> void:
