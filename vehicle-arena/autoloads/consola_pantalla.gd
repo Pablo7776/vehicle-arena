@@ -3,9 +3,9 @@ extends CanvasLayer
 ## Muestra en pantalla lo que se imprime en la consola (print, push_warning,
 ## errores), para poder verlo en la build y en el celular.
 ##
-## Se abre y se cierra con F1 o con el botón "LOG" (arriba a la derecha).
+## Se prende y se apaga desde Opciones > Otros > "Mostrar consola (log)"
+## (queda guardado), o con F1 en la PC.
 ## El texto aparece abajo a la derecha.
-## Arranca visible solo en el editor; en la build arranca oculta.
 ##
 ## Cómo funciona: Godot permite agregar un "Logger" propio (OS.add_logger).
 ## Godot le pasa cada mensaje que se imprime, y acá lo agregamos a un Label.
@@ -22,7 +22,9 @@ func _ready() -> void:
 	layer = 100   # arriba de todo: menú, sala, HUD
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_crear_interfaz()
-	_panel.visible = OS.is_debug_build()
+	_panel.visible = false
+	# Settings es otro autoload que carga después que este: lo buscamos al final del frame
+	_conectar_opciones.call_deferred()
 
 	var logger := _LoggerPantalla.new()
 	logger.consola = self
@@ -34,8 +36,29 @@ func _unhandled_input(event: InputEvent) -> void:
 		_alternar()
 
 
+## Clave en Settings (la misma que usa la pestaña "Otros" de Opciones)
+const CLAVE_CONSOLA := "debug.consola_visible"
+
+
+func _conectar_opciones() -> void:
+	var settings := get_node_or_null("/root/Settings")
+	if settings == null:
+		return
+	_panel.visible = bool(settings.get_value(CLAVE_CONSOLA, false))
+	settings.setting_changed.connect(func(clave: String, valor):
+		if clave == CLAVE_CONSOLA:
+			_panel.visible = bool(valor))
+	settings.settings_reset.connect(func():
+		_panel.visible = bool(settings.get_value(CLAVE_CONSOLA, false)))
+
+
+## F1: prende o apaga, y lo guarda igual que la opción del menú
 func _alternar() -> void:
-	_panel.visible = not _panel.visible
+	var settings := get_node_or_null("/root/Settings")
+	if settings != null:
+		settings.set_value(CLAVE_CONSOLA, not _panel.visible)   # avisa por setting_changed
+	else:
+		_panel.visible = not _panel.visible
 
 
 ## Lo llama el logger. Puede venir de otro hilo, por eso siempre llega diferido.
@@ -72,18 +95,6 @@ func _crear_interfaz() -> void:
 	_texto.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_texto.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_panel.add_child(_texto)
-
-	# Botón chiquito para abrir y cerrar (sirve en el celular, que no tiene F1)
-	var boton := Button.new()
-	boton.text = "LOG"
-	boton.add_theme_font_size_override("font_size", 7)
-	boton.focus_mode = Control.FOCUS_NONE
-	boton.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
-	boton.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-	boton.offset_right = -4
-	boton.offset_top = 4
-	boton.pressed.connect(_alternar)
-	add_child(boton)
 
 
 ## Recibe todo lo que Godot imprime y se lo pasa a la consola en pantalla.

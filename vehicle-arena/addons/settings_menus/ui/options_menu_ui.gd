@@ -80,7 +80,42 @@ func _build() -> void:
 	# En "Arena" (juego para Android) solo dejamos el sonido: las pestañas de
 	# pantalla (ventana, resolución) y de teclas no tienen sentido en el celular.
 	_tabs.add_child(_build_audio_tab())
+	_tabs.add_child(_build_otros_tab())
 	_frame_checkboxes(_tabs)
+
+
+# ---- tab: otros (Arena) ---------------------------------------------------
+
+## Clave donde se guarda si se ve la consola en pantalla (la lee ConsolaPantalla).
+const CLAVE_CONSOLA := "debug.consola_visible"
+
+func _build_otros_tab() -> Control:
+	var settings := _settings()
+	var tab := VBoxContainer.new()
+	tab.name = "Otros"
+	tab.add_theme_constant_override("separation", 10)
+	_add_padding(tab)
+	if settings == null:
+		return tab
+
+	# Consola en pantalla: muestra los print y errores abajo a la derecha.
+	# Sirve para ver qué pasa en el celular, donde no hay consola de Godot.
+	var fila := _row(tab, "Mostrar consola (log)")
+	var check := CheckBox.new()
+	check.button_pressed = bool(settings.get_value(CLAVE_CONSOLA, false))
+	check.toggled.connect(func(activo: bool):
+		var s := _settings()
+		if s != null:
+			s.set_value(CLAVE_CONSOLA, activo))
+	fila.add_child(check)
+
+	var nota := Label.new()
+	nota.text = "Muestra los mensajes y errores del juego en pantalla. Sirve para probar en el celular."
+	nota.add_theme_font_size_override("font_size", theme_data.body_font_size)
+	nota.add_theme_color_override("font_color", theme_data.text_dim)
+	nota.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	tab.add_child(nota)
+	return tab
 
 
 # ---- tab: audio ----------------------------------------------------------
@@ -96,7 +131,7 @@ func _build_audio_tab() -> Control:
 	# Only the buses this project actually has. Showing a Dialogue slider in a
 	# game with no Dialogue bus is a control that does nothing, which is worse
 	# than not offering it.
-	for pair in [["Diálogos", "dialogue"], ["Interfaz", "ui"], ["Ambiente", "ambience"]]:
+	for pair in [["Dialogue", "dialogue"], ["UI", "ui"], ["Ambience", "ambience"]]:
 		if SETTINGS_MANAGER.bus_exists(pair[1]):
 			_add_slider_row(tab, pair[0], "audio.%s" % pair[1], 0.0, 1.0, 0.01)
 	return tab
